@@ -1,0 +1,29 @@
+services:
+  knote-mongo:
+    image: mongo:latest
+    container_name: knote-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  knote:
+    image: samdg441/knote:latest
+    container_name: knote
+    restart: unless-stopped
+    depends_on:
+      knote-mongo:
+        condition: service_healthy
+    environment:
+      MONGO_URL: mongodb://knote-mongo:27017/dev
+    ports:
+      - "8080:8080"
+
+volumes:
+  mongo_data:
