@@ -26,6 +26,8 @@ kind: Deployment
 metadata:
   name: mongo
 spec:
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: mongo
@@ -37,6 +39,7 @@ spec:
       containers:
         - name: mongo
           image: mongo
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 27017
           volumeMounts:

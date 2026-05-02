@@ -13,17 +13,43 @@ services:
       timeout: 5s
       retries: 5
 
+  knote-minio:
+    image: minio/minio:RELEASE.2022-10-29T06-21-33Z
+    container_name: knote-minio
+    restart: unless-stopped
+    command: server /storage --console-address ":9001"
+    environment:
+      MINIO_ACCESS_KEY: mykey
+      MINIO_SECRET_KEY: mysecret
+      MINIO_ROOT_USER: mykey
+      MINIO_ROOT_PASSWORD: mysecret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/storage
+
   knote:
-    image: samdg441/knote:latest
+    build:
+      context: .
+      dockerfile: dockerfile
+    image: samdg441/knote:2.0.0
     container_name: knote
     restart: unless-stopped
     depends_on:
       knote-mongo:
         condition: service_healthy
+      knote-minio:
+        condition: service_started
     environment:
       MONGO_URL: mongodb://knote-mongo:27017/dev
+      MINIO_HOST: knote-minio
+      MINIO_ACCESS_KEY: mykey
+      MINIO_SECRET_KEY: mysecret
+      MINIO_BUCKET: image-storage
     ports:
       - "8080:8080"
 
 volumes:
   mongo_data:
+  minio_data:

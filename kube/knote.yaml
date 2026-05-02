@@ -40,4 +40,4 @@ spec:
               value: minio
             - name: MINIO_BUCKET
               value: image-storage
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
